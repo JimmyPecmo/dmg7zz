@@ -1,4 +1,6 @@
-# dmg7zz
+<h1>
+  <img src="icon.png" alt="Icon" width="64" height="64" align="absmiddle"> dmg7zz
+</h1>
 
 **A lightweight, mountless DMG application installer for macOS, powered by 7-Zip.**
 
