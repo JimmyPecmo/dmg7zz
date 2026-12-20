@@ -4,14 +4,15 @@
 
 **A lightweight, mountless DMG application installer for macOS, powered by 7-Zip.**
 
-dmg7zz allows you to extract and install macOS applications directly from DMG files without mounting disk images. Built using Automator and Zsh, it includes a standalone 7-Zip executable, eliminating the need for Homebrew or additional software.
+dmg7zz allows you to extract and install macOS applications directly from DMG files without mounting disk images. Built with SwiftUI and Zsh, it includes a standalone 7-Zip executable, eliminating the need for Homebrew or additional software.
 
 ## Features
 
 - 📦 Extract applications directly from DMG files.
 - 🚫 Completely mountless — no `hdiutil` or mounted volumes.
 - 🖱️ Native macOS file selection and drag-and-drop support.
-- 📂 Automatically installs applications into `~/Applications`.
+- 📂 Choose an installation folder. dmg7zz remembers your choice and defaults to `~/Applications`.
+- 📈 Follow live extraction progress and expand **More Details** for a rate graph and estimated time remaining when available.
 - 🔒 Preserves original developer code signatures.
 - 🛡️ Performs application integrity and macOS security checks.
 - 🔄 Safely replaces existing applications with backup and rollback protection.
@@ -21,7 +22,9 @@ dmg7zz allows you to extract and install macOS applications directly from DMG fi
 
 ## Installation
 
-1. Download the latest version from the Releases section.
+Requires macOS 13 Ventura or later.
+
+1. Download the v2.0 app ZIP from [Releases](https://github.com/JimmyPecmo/dmg7zz/releases).
 2. Extract the downloaded ZIP archive.
 3. Move `dmg7zz.app` into your Applications folder.
 4. Open dmg7zz.
@@ -33,20 +36,21 @@ No Homebrew, separate 7-Zip installation, or Terminal configuration is required.
 ### Method 1: Open the application
 
 1. Double-click `dmg7zz.app`.
-2. Select one or more DMG files using the file picker.
-3. Wait for extraction, verification, and installation to complete.
+2. Optionally click **Change Destination…** to choose a writable folder.
+3. Click **Select DMG…** and choose one or more DMG files.
+4. Follow the progress in the window. **Cancel** stops the current extraction and continues with the next DMG.
 
 ### Method 2: Drag and drop
 
-Drag one or more DMG files directly onto `dmg7zz.app`.
+Drag one or more DMG files onto the dmg7zz window or `dmg7zz.app` to use the saved destination.
 
-After successful installation, your personal Applications folder (`~/Applications`) will automatically open in Finder.
+When the queue finishes, Finder opens the destination folder once if any applications were installed.
 
 ## How it works
 
 dmg7zz uses the bundled 7-Zip command-line executable (`7zz`) to extract DMG contents into a temporary workspace.
 
-It then locates valid application bundles, verifies their code signatures, stages them for installation, performs macOS security assessments, and installs them into the user's Applications directory.
+It then locates valid application bundles, verifies their code signatures, stages them for installation, performs macOS security assessments, and installs them into the selected folder.
 
 Alternate data stream extraction is disabled to prevent certain macOS filesystem metadata artifacts from interfering with application code signatures.
 
@@ -60,7 +64,7 @@ dmg7zz is designed to preserve macOS security mechanisms.
 - Download quarantine information is preserved when present.
 - Applications that fail integrity or security checks are rejected.
 - Existing applications are backed up during replacement.
-- Administrator privileges are not required for normal installation.
+- The default destination requires no administrator privileges.
 
 Always download applications from trusted sources. Successful extraction and verification do not guarantee that an application is free of malicious behavior.
 

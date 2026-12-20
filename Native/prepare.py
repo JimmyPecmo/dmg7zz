@@ -43,6 +43,7 @@ fail() {''')
                           ('if ! verify_policy', 'Assessing'),
                           ('COMMITTED=1', 'Installed')]:
         change(needle, 'phase '+label+'\n    '+needle)
+    change('extract_dmg "$dmg" "$extract" || return 1', 'extract_dmg "$dmg" "$extract" || return $?')
     change('process_dmg "$dmg"\n    result=$?', '''process_dmg "$dmg"
     result=$?
     echo "$result" > "$DMG_UI/result"''')
