@@ -1,104 +1,33 @@
-<h1>
-  <img src="icon.png" alt="Icon" width="64" height="64" align="absmiddle"> dmg7zz
-</h1>
+# dmg7zz
 
-**A lightweight, mountless DMG application installer for macOS, powered by 7-Zip.**
+<img src="icon.png" width="80" alt="dmg7zz icon">
 
-dmg7zz allows you to extract and install macOS applications directly from DMG files without mounting disk images. Built using Automator and Zsh, it includes a standalone 7-Zip executable, eliminating the need for Homebrew or additional software.
+Install Mac apps from DMG files without mounting the disk image. The SwiftUI window shows extraction progress and lets you choose where to install apps. The default destination is `~/Applications`.
 
-## Features
+## Install v2.0
 
-- 📦 Extract applications directly from DMG files.
-- 🚫 Completely mountless — no `hdiutil` or mounted volumes.
-- 🖱️ Native macOS file selection and drag-and-drop support.
-- 📂 Automatically installs applications into `~/Applications`.
-- 🔒 Preserves original developer code signatures.
-- 🛡️ Performs application integrity and macOS security checks.
-- 🔄 Safely replaces existing applications with backup and rollback protection.
-- 📝 Maintains persistent diagnostic logs.
-- 🧹 Automatically cleans up temporary extraction files.
-- ⚡ Includes 7-Zip — no external dependencies.
+Requires **Apple silicon and macOS 13 or later**. The interface is universal, but the bundled 7-Zip executable is arm64 only.
 
-## Installation
+1. Download [dmg7zz-v2.0.zip](https://github.com/JimmyPecmo/dmg7zz/releases/download/v2.0/dmg7zz-v2.0.zip).
+2. Unzip it, then unzip the enclosed `dmg7zz-preview.zip`.
+3. Move `dmg7zz.app` to Applications and open it. The published build is ad hoc signed. macOS may prevent it from opening.
 
-1. Download the latest version from the Releases section.
-2. Extract the downloaded ZIP archive.
-3. Move `dmg7zz.app` into your Applications folder.
-4. Open dmg7zz.
+Drop a DMG into the window or select one using the file picker. Use disk images from sources you trust. Diagnostic logs are in `~/Library/Logs/dmg7zz` and may contain local paths.
 
-No Homebrew, separate 7-Zip installation, or Terminal configuration is required.
+## Build from this checkout
 
-## Usage
+On an Apple silicon Mac with Xcode command line tools and Python 3, run from the repository root:
 
-### Method 1: Open the application
+```sh
+bash Native/build.sh "$PWD/dmg7zz-local.zip"
+```
 
-1. Double-click `dmg7zz.app`.
-2. Select one or more DMG files using the file picker.
-3. Wait for extraction, verification, and installation to complete.
+The script builds the SwiftUI interface, checks the Zsh engine syntax, signs the app locally and packages a single ZIP. An internet connection is required. For now the script downloads the checksum-pinned v1.3 release for **7zz and its accompanying documentation only**.
 
-### Method 2: Drag and drop
+The [original v2.0 workflow run](https://github.com/JimmyPecmo/dmg7zz/actions/runs/50674337708) built commit `f3678c3` on `dev/swiftui`. The historical v2.0 tag contains only the README and icon. This checkout includes the engine recovered from that release with its version label corrected. The original Python adapter and its test are retained for reference. The build no longer generates code from an Automator workflow.
 
-Drag one or more DMG files directly onto `dmg7zz.app`.
-
-After successful installation, your personal Applications folder (`~/Applications`) will automatically open in Finder.
-
-## How it works
-
-dmg7zz uses the bundled 7-Zip command-line executable (`7zz`) to extract DMG contents into a temporary workspace.
-
-It then locates valid application bundles, verifies their code signatures, stages them for installation, performs macOS security assessments, and installs them into the user's Applications directory.
-
-Alternate data stream extraction is disabled to prevent certain macOS filesystem metadata artifacts from interfering with application code signatures.
-
-Disk images are never mounted during this process.
-
-## Security
-
-dmg7zz is designed to preserve macOS security mechanisms.
-
-- Original developer signatures are retained and verified.
-- Download quarantine information is preserved when present.
-- Applications that fail integrity or security checks are rejected.
-- Existing applications are backed up during replacement.
-- Administrator privileges are not required for normal installation.
-
-Always download applications from trusted sources. Successful extraction and verification do not guarantee that an application is free of malicious behavior.
-
-## Diagnostic logs
-
-Diagnostic logs are stored in:
-
-`~/Library/Logs/dmg7zz/`
-
-These logs contain extraction results, signature verification details, metadata diagnostics, and installation information.
-
-If you encounter an issue, please open a GitHub issue with the relevant error message and diagnostic logs. Remove any private information before sharing logs publicly.
-
-## Limitations
-
-- Not all DMG filesystem formats are supported by 7-Zip.
-- DMGs containing only `.pkg` installers are not supported.
-- Applications with invalid signatures or failed security assessments are not installed.
-- Applications requiring additional installation procedures may not function correctly.
+When using the preview workflow, extract the Actions artifact first. The ZIP **inside** the artifact is the distributable app archive.
 
 ## Third-party software
 
-dmg7zz bundles the standalone 7-Zip command-line executable (`7zz`).
-
-**7-Zip**, developed by Igor Pavlov, is distributed primarily under the GNU Lesser General Public License (GNU LGPL), with additional license terms applying to certain components.
-
-- Official website: https://www.7-zip.org/
-- Source code: https://github.com/ip7z/7zip
-- Official releases: https://github.com/ip7z/7zip/releases
-
-The original 7-Zip license notices are included with dmg7zz.
-
-dmg7zz is an independent project and is not affiliated with or endorsed by 7-Zip, Igor Pavlov, or Apple Inc.
-
-## License
-
-The dmg7zz source code and bundled third-party components are subject to their respective licenses. See the accompanying license files for details.
-
----
-
-Made for macOS. Powered by 7-Zip. Completely mountless.
+dmg7zz bundles [7-Zip](https://www.7-zip.org/) 26.06 by Igor Pavlov. See the bundled `Contents/Resources/License.txt` for the LGPL, unRAR restriction and BSD terms. [7-Zip downloads and source](https://www.7-zip.org/download.html).

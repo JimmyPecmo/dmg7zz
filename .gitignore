@@ -1,0 +1,6 @@
+.DS_Store
+._*
+__pycache__/
+/dist/
+/dmg7zz*.zip
+/dmg7zz.app/

@@ -1,0 +1,20 @@
+name: Native preview
+on:
+  push:
+    branches: [dev/swiftui]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash Native/build.sh "$RUNNER_TEMP/dmg7zz-preview.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dmg7zz-preview
+          path: ${{ runner.temp }}/dmg7zz-preview.zip
+          if-no-files-found: error
