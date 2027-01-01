@@ -2,6 +2,8 @@
 
 <img src="icon.png" width="80" alt="dmg7zz icon">
 
+[![Listed on OpenMacApps](https://openmacapps.com/badge-large.svg)](https://openmacapps.com/apps/dmg7zz/)
+
 Install Mac apps from DMG files without mounting the disk image. The SwiftUI window shows extraction progress and lets you choose where to install apps. The default destination is `~/Applications`.
 
 ## Install v2.0.1
