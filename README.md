@@ -14,20 +14,20 @@ Requires **Apple silicon and macOS 13 or later**. The interface is universal, bu
 
 Drop a DMG into the window or select one using the file picker. Use disk images from sources you trust. Diagnostic logs are in `~/Library/Logs/dmg7zz` and may contain local paths.
 
-## Build from this checkout
+## Build v2.0.1 from source
 
-On an Apple silicon Mac with Xcode command line tools and Python 3, run from the repository root:
+On macOS with Xcode command line tools, Python 3 and internet access, run from the repository root:
 
 ```sh
-bash Native/build.sh "$PWD/dmg7zz-local.zip"
+bash Native/build.sh "$PWD/dmg7zz-v2.0.1-universal.zip"
 ```
 
-The script builds the SwiftUI interface, checks the Zsh engine syntax, signs the app locally and packages a single ZIP. An internet connection is required. For now the script downloads the checksum-pinned v1.3 release for **7zz and its accompanying documentation only**.
+This builds the SwiftUI interface for Apple silicon and Intel, checks the Zsh engine syntax, verifies pinned downloads from 7-Zip, combines the two helper architectures and signs the app ad hoc. The final ZIP is checked for required files and common local paths. Architecture checks do not replace runtime testing on each platform.
 
-The [original v2.0 workflow run](https://github.com/JimmyPecmo/dmg7zz/actions/runs/50674337708) built commit `f3678c3` on `dev/swiftui`. The historical v2.0 tag contains only the README and icon. This checkout includes the engine recovered from that release with its version label corrected. The original Python adapter and its test are retained for reference. The build no longer generates code from an Automator workflow.
+For a GitHub Actions build, unpack the downloaded artifact once. Publish only the inner `dmg7zz-v2.0.1-universal.zip` containing the app.
 
-When using the preview workflow, extract the Actions artifact first. The ZIP **inside** the artifact is the distributable app archive.
+The [original v2.0 build](https://github.com/JimmyPecmo/dmg7zz/actions/runs/50674337708) used commit `f3678c3`. The historical v2.0 tag contains only the README and icon. The installer engine is now in Native/engine.zsh. The old Automator adapter is no longer part of the build.
 
-## Third-party software
+## License
 
-dmg7zz bundles [7-Zip](https://www.7-zip.org/) 26.06 by Igor Pavlov. See the bundled `Contents/Resources/License.txt` for the LGPL, unRAR restriction and BSD terms. [7-Zip downloads and source](https://www.7-zip.org/download.html).
+[CC0 1.0 Universal](LICENSE) applies to dmg7zz's own material to the extent of the rights dedicated. Bundled [7-Zip](https://www.7-zip.org/) has [separate terms and source](THIRD_PARTY.md).

@@ -2,7 +2,7 @@
 #!/bin/zsh
 
 # ============================================================
-# dmg7zz v2.0
+# dmg7zz v2.0.1
 # Extract. Install. Never mount.
 # Revised symbolic link recovery build
 # ============================================================
@@ -15,7 +15,7 @@ export PATH="/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 
 APP_NAME="dmg7zz"
-VERSION="2.0.0"
+VERSION="2.0.1"
 
 DEST="$DMG_DEST"
 LOG_ROOT="$HOME/Library/Logs/dmg7zz"
