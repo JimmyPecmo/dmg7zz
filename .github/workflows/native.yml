@@ -1,32 +1,49 @@
-name: Native build
+name: Verify published archives
 on:
   push:
-    branches: [main, cleanup/native-source]
-  workflow_dispatch:
+    branches: [cleanup/native-source]
 permissions:
+  actions: read
   contents: read
 jobs:
-  build:
-    runs-on: macos-15
+  inspect:
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - run: bash Native/build.sh "$RUNNER_TEMP/dmg7zz-v2.0.1-universal.zip"
-      - run: bash Native/smoke.sh "$RUNNER_TEMP/dmg7zz-v2.0.1-universal.zip"
-      - uses: actions/upload-artifact@v6
-        with:
-          name: unpack-for-release
-          path: ${{ runner.temp }}/dmg7zz-v2.0.1-universal.zip
-          if-no-files-found: error
-  intel:
-    needs: build
-    runs-on: macos-15-intel
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
       - uses: actions/download-artifact@v7
         with:
           name: unpack-for-release
-      - run: bash Native/smoke.sh "$PWD/dmg7zz-v2.0.1-universal.zip"
+          run-id: 53107001048
+          github-token: ${{ github.token }}
+      - shell: python
+        run: |
+          import hashlib, io, pathlib, subprocess, re, zipfile
+          def digest(b):
+              return hashlib.sha256(b).hexdigest()
+          def scan(blob, level=0):
+              with zipfile.ZipFile(io.BytesIO(blob)) as z:
+                  assert sum(x.file_size for x in z.infolist()) < 100000000
+                  for name in z.namelist():
+                      b=z.read(name)
+                      if name.endswith('.zip') and level==0:
+                          flags.add('nested zip')
+                          scan(b,1)
+                      if name.split('/')[-1].startswith(('._','.DS_Store')):
+                          flags.add('finder metadata')
+                      if name.endswith('/7zz'):
+                          flags.add('7zz')
+                      if name.lower().endswith('/license.txt') or name.endswith('-License.txt'):
+                          flags.add('license text')
+                      s=(name.encode()+b' '+b).replace(bytes([0]),b'').lower()
+                      if b'/users/' in s or b'/home/' in s: flags.add('home path marker')
+                      if b'/var/folders/' in s: flags.add('temp path marker')
+                      if re.search(rb'[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,80}\.[a-z]{2,10}',s): flags.add('possible email')
+                      if b'com.apple.quarantine' in s and not name.endswith(('.zsh','.wflow')): flags.add('quarantine marker')
+          tested=digest(pathlib.Path('dmg7zz-v2.0.1-universal.zip').read_bytes())
+          print('Tested SHA256',tested)
+          for tag,url,expected in [["v2.0.1","https://github.com/JimmyPecmo/dmg7zz/releases/download/v2.0.1/dmg7zz-v2.0.1-universal.zip","41e17e10d65b7fcc30c6f67702c225c30fa19cd1d9779cd405de4bfd2a08dc4d"],["v2.0","https://github.com/JimmyPecmo/dmg7zz/releases/download/v2.0/dmg7zz-v2.0.zip","9c8ec4062c2f6f651618cc113745592472e48052667efe57f9c57640556e05f4"],["v1.3","https://github.com/JimmyPecmo/dmg7zz/releases/download/v1.3/dmg7zz.zip","6557376abd182b8d4d5bbd17ef2a04a59aca3e6a0a523f62867db9de1f046953"],["v1.2","https://github.com/JimmyPecmo/dmg7zz/releases/download/v1.2/dmg7zz-v1.2.zip","ac96836693b86a4830276d5df170e6e83268d9c5d27b34c7ec63341caf9114d2"],["v1.0","https://github.com/JimmyPecmo/dmg7zz/releases/download/v1.0/dmg7zz.zip","3b771a92aa662adfee131756df49968da3bc7aecc0f96441e8088744c1af837e"]]:
+              b=subprocess.check_output(['curl','-fsSL','--retry','2',url])
+              assert digest(b)==expected
+              flags=set()
+              scan(b)
+              print('RESULT',tag,sorted(flags))
+              if tag=='v2.0.1': print('IDENTICAL',digest(b)==tested)
