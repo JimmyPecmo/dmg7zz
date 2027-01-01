@@ -4,13 +4,15 @@
 
 Install Mac apps from DMG files without mounting the disk image. The SwiftUI window shows extraction progress and lets you choose where to install apps. The default destination is `~/Applications`.
 
-## Install v2.0
+## Install v2.0.1
 
-Requires **Apple silicon and macOS 13 or later**. The interface is universal, but the bundled 7-Zip executable is arm64 only.
+Requires **macOS 13 Ventura or later** on Apple silicon or Intel.
 
-1. Download [dmg7zz-v2.0.zip](https://github.com/JimmyPecmo/dmg7zz/releases/download/v2.0/dmg7zz-v2.0.zip).
-2. Unzip it, then unzip the enclosed `dmg7zz-preview.zip`.
-3. Move `dmg7zz.app` to Applications and open it. The published build is ad hoc signed. macOS may prevent it from opening.
+1. Download [dmg7zz-v2.0.1-universal.zip](https://github.com/JimmyPecmo/dmg7zz/releases/download/v2.0.1/dmg7zz-v2.0.1-universal.zip).
+2. Unzip the file once and move `dmg7zz.app` to Applications.
+3. Open dmg7zz. The app is ad hoc signed and has not been notarized by Apple, so macOS may prevent it from opening.
+
+[Release notes](https://github.com/JimmyPecmo/dmg7zz/releases/tag/v2.0.1) · [All releases](https://github.com/JimmyPecmo/dmg7zz/releases)
 
 Drop a DMG into the window or select one using the file picker. Use disk images from sources you trust. Diagnostic logs are in `~/Library/Logs/dmg7zz` and may contain local paths.
 
