@@ -9,22 +9,24 @@ jobs:
   build:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - run: bash Native/build.sh "$RUNNER_TEMP/dmg7zz-v2.0.1-universal.zip"
-      - name: Verify extracted app and test 7-Zip
-        run: |
-          cd "$RUNNER_TEMP"
-          ditto -x -k dmg7zz-v2.0.1-universal.zip smoke
-          codesign --verify --deep --strict smoke/dmg7zz.app
-          helper=smoke/dmg7zz.app/Contents/Resources/7zz
-          echo dmg7zz > sample.txt
-          "$helper" a sample.7z sample.txt
-          "$helper" x sample.7z -oextracted
-          cmp sample.txt extracted/sample.txt
-      - uses: actions/upload-artifact@v4
+      - run: bash Native/smoke.sh "$RUNNER_TEMP/dmg7zz-v2.0.1-universal.zip"
+      - uses: actions/upload-artifact@v6
         with:
           name: unpack-for-release
           path: ${{ runner.temp }}/dmg7zz-v2.0.1-universal.zip
           if-no-files-found: error
+  intel:
+    needs: build
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: unpack-for-release
+      - run: bash Native/smoke.sh "$PWD/dmg7zz-v2.0.1-universal.zip"
